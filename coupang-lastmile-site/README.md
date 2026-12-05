@@ -12,7 +12,6 @@
 1. 저장소 생성 후 이 폴더 전체를 푸시
 2. Settings → Pages → Branch: `main` / `(root)` 선택
 3. `https://<계정>.github.io/<저장소>/` 접속
-(Netlify 사용 시 `_redirects`가 `/motion`, `/ebook` 주소를 연결합니다.)
 
 ## 로컬 실행
 `python3 -m http.server 8000` 후 http://localhost:8000
