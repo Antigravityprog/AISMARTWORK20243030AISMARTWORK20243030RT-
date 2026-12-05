@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-BOOK — 배송 한 번의 지연, 멤버십 하나의 이탈</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:radial-gradient(circle at 50% 30%,#22324a,#0c121c);color:#e8edf4;font:15px 'Noto Sans KR','Malgun Gothic',sans-serif;overflow:hidden}
+#top{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:10px 16px;z-index:5}
+#top .sp{flex:1}
+a,button{background:#C89B3C;color:#14213a;border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;text-decoration:none;font-size:13px}
+button.o,a.o{background:none;color:#e8edf4;border:1.5px solid #C89B3C}
+#stage{position:absolute;inset:56px 0 60px;display:flex;align-items:center;justify-content:center;perspective:2200px}
+#book{position:relative;height:100%;aspect-ratio:210/297;max-width:96vw;filter:drop-shadow(0 24px 40px #000a)}
+.pg{position:absolute;inset:0;transform-origin:left center;transition:transform .9s cubic-bezier(.5,.05,.2,1),opacity .3s .6s;background:#fff;border-radius:2px 8px 8px 2px;overflow:hidden;backface-visibility:hidden}
+.pg img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.pg.f{transform:rotateY(-115deg);opacity:0;pointer-events:none}
+.pg:first-child:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,#fff0 30%,#fff5 45%,#fff0 60%);border:3px solid #fff6;border-radius:inherit}
+#bar{position:fixed;bottom:0;left:0;right:0;height:60px;display:flex;gap:12px;align-items:center;justify-content:center}
+#pn{min-width:70px;text-align:center}#sl{width:min(40vw,320px);accent-color:#C89B3C}
+</style></head><body>
+<div id="top"><a class="o" href="./">← HOME</a><b>E-BOOK / DATA ANALYSIS REPORT</b><span class="sp"></span>
+<button class="o" id="snd">🔊 효과음</button><a href="assets/report.pdf" download>PDF ↓</a></div>
+<div id="stage"><div id="book"></div></div>
+<div id="bar"><button id="pv">◀</button><span id="pn"></span><input id="sl" type="range" min="1" value="1"><button id="nx">▶</button></div>
+<script>
+const N=15,bk=document.getElementById('book'),pn=document.getElementById('pn'),sl=document.getElementById('sl');
+let cur=0,on=true,ac;sl.max=N;
+for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='pg';d.style.zIndex=N-i;
+ d.innerHTML=`<img src="assets/ebook/p-${String(i).padStart(2,'0')}.jpg" alt="${i}쪽" ${i>3?'loading="lazy"':''}>`;bk.append(d)}
+const pgs=[...bk.children];
+function flip(){if(!on)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);
+ for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*(i<n*.1?i/(n*.1):1);
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=2600;g.gain.value=.5;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+function go(n,q){n=Math.max(0,Math.min(N-1,n));if(n==cur)return;if(!q)flip();cur=n;pgs.forEach((p,i)=>p.classList.toggle('f',i<cur));pn.textContent=`${cur+1} / ${N}`;sl.value=cur+1}
+document.getElementById('nx').onclick=()=>go(cur+1);document.getElementById('pv').onclick=()=>go(cur-1);
+sl.oninput=()=>go(sl.value-1);
+document.getElementById('snd').onclick=function(){on=!on;this.textContent=on?'🔊 효과음':'🔇 효과음'};
+addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key==' ')go(cur+1);if(e.key=='ArrowLeft')go(cur-1)});
+bk.onclick=e=>{const r=bk.getBoundingClientRect();go(e.clientX>r.left+r.width/2?cur+1:cur-1)};
+let x0;bk.ontouchstart=e=>x0=e.touches[0].clientX;bk.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){e.preventDefault();go(cur+(d<0?1:-1))}};
+pn.textContent=`1 / ${N}`;
+</script></body></html>
